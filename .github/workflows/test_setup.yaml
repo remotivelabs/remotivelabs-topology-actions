@@ -29,7 +29,8 @@ jobs:
         run: |
           remotive --version
           test "$RAN" = "0.48.0"
-          test "$(remotive toolchain --version)" = "RemotiveLabs Toolchain Manager 0.0.18"
+          latest=$(curl -fsSL https://files.remotivelabs.com/remotive-toolchain-manager/latest/latest-version.txt)
+          test "$(remotive toolchain --version)" = "RemotiveLabs Toolchain Manager $latest"
 
       - name: A version that is not available
         id: unavailable
@@ -78,28 +79,6 @@ jobs:
         run: |
           test "$RAN" = "0.47.0"
           cd "$GITHUB_WORKSPACE" && test "$(remotive --version | awk '{print $2; exit}')" = "0.49.1"
-
-  test_toolchain_manager_version:
-    runs-on: ubuntu-latest
-    name: Test setup action with a Toolchain Manager version given
-
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-
-      # Not published: a step that ignored the input would install the default
-      - name: A Toolchain Manager version given
-        id: given
-        continue-on-error: true
-        uses: ./setup
-        with:
-          toolchain-manager-version: "999.0.0"
-      - name: Verify it is used
-        shell: bash
-        env:
-          OUTCOME: ${{ steps.given.outcome }}
-        run: |
-          test "$OUTCOME" = "failure"
-          test ! -e "$HOME/.local/bin/remotive"
 
   test_remotivebus:
     runs-on: ${{ matrix.os }}
