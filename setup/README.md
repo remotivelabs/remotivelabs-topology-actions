@@ -47,17 +47,8 @@ GitHub-hosted Ubuntu runners; on macOS the step fails.
 
 ## Toolchain Manager
 
-The action installs the Toolchain Manager version `toolchain-manager-version` gives, 0.0.18 or newer;
-the default is pinned in [`action.yml`](action.yml). Its install script checks the Toolchain Manager,
-and the Toolchain Manager each RemotiveCLI, against signed checksums.
-
-To move the pin (Dependabot cannot):
-
-1. Read the latest version from
-   `https://files.remotivelabs.com/remotive-toolchain-manager/latest/latest-version.txt`.
-2. Set it as the default in `action.yml`, in the usage below and in
-   [`test_setup.yaml`](../.github/workflows/test_setup.yaml).
-3. Open a pull request: its CI installs it on Linux and macOS.
+The action always installs the latest Toolchain Manager. Its install script checks the Toolchain
+Manager, and the Toolchain Manager each RemotiveCLI, against signed checksums.
 
 ## Usage
 
@@ -70,9 +61,6 @@ To move the pin (Dependabot cannot):
     # Where to look for remotive.yaml, at or above it.
     # Default: .
     working-directory: ""
-    # Exact Toolchain Manager version, 0.0.18 or newer; not empty.
-    # Default: the version action.yml pins
-    toolchain-manager-version: "0.0.18"
     # true: also install RemotiveBus and load the CAN kernel modules. Linux only.
     # Default: false
     remotivebus: false

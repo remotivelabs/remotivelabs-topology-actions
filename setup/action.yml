@@ -1,7 +1,7 @@
 name: Set up RemotiveLabs tools
 description: >
-  Install the RemotiveLabs Toolchain Manager, the version `toolchain-manager-version` gives, and, with
-  it, the RemotiveCLI as `remotive` on the PATH.
+  Install the latest RemotiveLabs Toolchain Manager and, with it, the RemotiveCLI as `remotive` on the
+  PATH.
   As with the Toolchain Manager, a workspace runs the version its remotive.yaml pins
   (`tools.cli.version`); elsewhere the default runs: `cli-version`, else the latest release on a runner with no
   RemotiveCLI installed yet.
@@ -17,11 +17,6 @@ inputs:
   working-directory:
     description: Where to look for the workspace's remotive.yaml, at or above it.
     default: "."
-  toolchain-manager-version:
-    description: >
-      Exact Toolchain Manager version, 0.0.18 or newer; not empty. The default is the one this action
-      is tested with.
-    default: "0.0.18"
   remotivebus:
     description: >
       `true` to also install RemotiveBus and load the CAN kernel modules it needs, for topologies whose
@@ -40,17 +35,16 @@ outputs:
 runs:
   using: composite
   steps:
-    # The version given, for this user, without root; RemotiveBus, if wanted, comes after. The script
-    # checks the Toolchain Manager against its signed checksum.
+    # The latest, for this user, without root; RemotiveBus, if wanted, comes after.
+    # The script checks the Toolchain Manager against its signed checksum.
     - name: Install the Toolchain Manager
       shell: bash
       env:
         INSTALLER: https://files.remotivelabs.com/install-rtm.sh
-        MANAGER_VERSION: ${{ inputs.toolchain-manager-version }}
       run: |
         cd "$RUNNER_TEMP"
         curl --proto '=https' --tlsv1.2 -fsSL "$INSTALLER" -o install-rtm.sh
-        bash install-rtm.sh --user --no-remotivebus --replace "${MANAGER_VERSION:?toolchain-manager-version is empty}"
+        bash install-rtm.sh --user --no-remotivebus --replace
         echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
     - name: Install the RemotiveCLI
@@ -88,7 +82,8 @@ runs:
           sudo apt-get install -y "linux-modules-extra-$(uname -r)"
           sudo modprobe -a "${modules[@]}"
         fi
-        remotive toolchain remotivebus install ${VERSION:+"$VERSION"}
+        # A step has no terminal to answer the Toolchain Manager's question at
+        remotive toolchain remotivebus install --yes ${VERSION:+"$VERSION"}
         remotive toolchain current
 
 branding:
