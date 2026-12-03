@@ -1,7 +1,7 @@
 name: Set up RemotiveLabs tools
 description: >
   Install the latest RemotiveLabs Toolchain Manager and, with it, the RemotiveCLI as `remotive` on the
-  PATH.
+  PATH. A Toolchain Manager the runner has as a package is used as it is.
   As with the Toolchain Manager, a workspace runs the version its remotive.yaml pins
   (`tools.cli.version`); elsewhere the default runs: `cli-version`, else the latest release on a runner with no
   RemotiveCLI installed yet.
@@ -42,6 +42,18 @@ runs:
       env:
         INSTALLER: https://files.remotivelabs.com/install-rtm.sh
       run: |
+        # One the machine has as a package (apt, dnf, brew) is used as it is: replacing it needs
+        # root, which the user of a self-hosted runner may not have. One of this user's is updated.
+        existing="$(command -v remotive || true)"
+        if [ -n "$existing" ] && "$existing" toolchain --version > /dev/null 2>&1; then
+          case "$(realpath "$existing")" in
+            "$HOME"/*) ;;
+            *)
+              echo "Using the installed $("$existing" toolchain --version), at $existing"
+              exit 0
+              ;;
+          esac
+        fi
         cd "$RUNNER_TEMP"
         curl --proto '=https' --tlsv1.2 -fsSL "$INSTALLER" -o install-rtm.sh
         bash install-rtm.sh --user --no-remotivebus --replace

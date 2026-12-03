@@ -80,6 +80,41 @@ jobs:
           test "$RAN" = "0.47.0"
           cd "$GITHUB_WORKSPACE" && test "$(remotive --version | awk '{print $2; exit}')" = "0.49.1"
 
+  test_packaged_toolchain_manager:
+    runs-on: ubuntu-latest
+    name: Test setup action on a runner with the Toolchain Manager as a package
+
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Install the Toolchain Manager with apt, as on a self-hosted runner
+        shell: bash
+        run: |
+          curl --proto '=https' --tlsv1.2 -fsSL https://files.remotivelabs.com/install-rtm.sh -o "$RUNNER_TEMP/install-rtm.sh"
+          bash "$RUNNER_TEMP/install-rtm.sh" --method apt --no-remotivebus
+          test "$(command -v remotive)" = /usr/bin/remotive
+      - name: Pin a version in a workspace
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/workspace"
+          printf 'tools:\n  cli:\n    version: "0.47.0"\n' > "$RUNNER_TEMP/workspace/remotive.yaml"
+      - name: The workspace's version
+        id: pinned
+        uses: ./setup
+        with:
+          working-directory: ${{ runner.temp }}/workspace
+      - name: Verify the package is kept, and runs the workspace's version
+        shell: bash
+        working-directory: ${{ runner.temp }}/workspace
+        env:
+          RAN: ${{ steps.pinned.outputs.cli-version }}
+        run: |
+          test "$(command -v remotive)" = /usr/bin/remotive
+          dpkg -s remotive-toolchain-manager > /dev/null
+          test ! -e "$HOME/.local/bin/remotive"
+          test "$RAN" = "0.47.0"
+          test "$(remotive --version | awk '{print $2; exit}')" = "0.47.0"
+
   test_remotivebus:
     runs-on: ${{ matrix.os }}
     name: Test setup action with RemotiveBus (${{ matrix.os }})

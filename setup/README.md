@@ -47,8 +47,14 @@ GitHub-hosted Ubuntu runners; on macOS the step fails.
 
 ## Toolchain Manager
 
-The action always installs the latest Toolchain Manager. Its install script checks the Toolchain
-Manager, and the Toolchain Manager each RemotiveCLI, against signed checksums.
+The action installs the latest Toolchain Manager for the runner's user, without root. Its install
+script checks the Toolchain Manager, and the Toolchain Manager each RemotiveCLI, against signed
+checksums.
+
+A runner that already has the Toolchain Manager as a package (apt, dnf or Homebrew), such as a
+self-hosted runner, keeps it: the action uses that one, at whatever version it is. Replacing a
+package needs root, which the runner's user may not have. Update it on the runner with
+`remotive toolchain update`.
 
 ## Usage
 
