@@ -1,7 +1,8 @@
 name: Set up RemotiveLabs tools
 description: >
   Install the latest RemotiveLabs Toolchain Manager and, with it, the RemotiveCLI as `remotive` on the
-  PATH.
+  PATH. It is installed for the runner's user, without root, also on a runner that has one as a
+  package: the user's comes first on the PATH.
   As with the Toolchain Manager, a workspace runs the version its remotive.yaml pins
   (`tools.cli.version`); elsewhere the default runs: `cli-version`, else the latest release on a runner with no
   RemotiveCLI installed yet.
@@ -35,7 +36,8 @@ outputs:
 runs:
   using: composite
   steps:
-    # The latest, for this user, without root; RemotiveBus, if wanted, comes after.
+    # The latest, for this user, without root; RemotiveBus, if wanted, comes after. A Toolchain
+    # Manager the machine has as a package stays, next to it, and this one comes first on the PATH.
     # The script checks the Toolchain Manager against its signed checksum.
     - name: Install the Toolchain Manager
       shell: bash
