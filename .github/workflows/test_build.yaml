@@ -40,16 +40,19 @@ jobs:
           test -z "${BASH_ENV:-}${REMOTIVE_CLOUD_AUTH_TOKEN:-}${REMOTIVE_CLOUD_ORGANIZATION:-}"
 
       - uses: ./setup
-      - uses: ./auth
+      - name: Use the CI service account github-ci (RemotiveCloud project integration-tests)
+        uses: ./auth
         with:
           auth_token: ${{ secrets.REMOTIVE_CLOUD_AUTH_TOKEN }}
-          organization: ${{ secrets.REMOTIVE_CLOUD_ORGANIZATION }}
+          organization: ${{ vars.REMOTIVE_CLOUD_ORGANIZATION }}
           project: some-project
       - name: Verify the later steps have the account
         shell: bash
+        env:
+          EXPECTED_ORGANIZATION: ${{ vars.REMOTIVE_CLOUD_ORGANIZATION }}
         run: |
           test -n "$REMOTIVE_CLOUD_AUTH_TOKEN"
-          test "$REMOTIVE_CLOUD_ORGANIZATION" = "${{ secrets.REMOTIVE_CLOUD_ORGANIZATION }}"
+          test "$REMOTIVE_CLOUD_ORGANIZATION" = "$EXPECTED_ORGANIZATION"
           test "$REMOTIVE_CLOUD_PROJECT" = some-project
           test "$(remotive auth print-access-token)" = "$REMOTIVE_CLOUD_AUTH_TOKEN"
 
@@ -70,10 +73,11 @@ jobs:
         run: test "${{ steps.no_cli.outcome }}" = failure
 
       - uses: ./setup
-      - uses: ./auth
+      - name: Use the CI service account github-ci (RemotiveCloud project integration-tests)
+        uses: ./auth
         with:
           auth_token: ${{ secrets.REMOTIVE_CLOUD_AUTH_TOKEN }}
-          organization: ${{ secrets.REMOTIVE_CLOUD_ORGANIZATION }}
+          organization: ${{ vars.REMOTIVE_CLOUD_ORGANIZATION }}
 
       - name: Build with newline separated files
         id: newlines
