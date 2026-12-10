@@ -1,11 +1,11 @@
 # setup
 
-Install the [RemotiveCLI](https://developer.remotivelabs.com/docs/remotive-cli) with the RemotiveLabs
-Toolchain Manager, as `remotive` on the `PATH` of the steps that follow.
+Install the [RemotiveCLI](https://developer.remotivelabs.com/docs/remotive-cli) with the Remotive
+Tools Manager, as `remotive` on the `PATH` of the steps that follow.
 
 ## Which version
 
-As with the Toolchain Manager:
+As with the Tools Manager:
 
 1. In a workspace, the version its `remotive.yaml` pins (`tools.cli.version`): the first workspace at
    or above `working-directory`. Nothing overrides it, `cli-version` neither.
@@ -17,7 +17,7 @@ The action ignores
 [`requires-version`](https://developer.remotivelabs.com/apis/json/workspace#requires-version): the
 RemotiveCLI checks it itself when it runs. Pin a version it allows in `tools.cli.version`.
 
-The Toolchain Manager installs RemotiveCLI 0.45.5 and later. If the version cannot be installed, the
+The Tools Manager installs RemotiveCLI 0.45.5 and later. If the version cannot be installed, the
 step fails.
 
 ```yaml
@@ -42,13 +42,13 @@ does not.
 
 The action loads the CAN kernel modules RemotiveBus needs (`vcan`, `vxcan`, `can-gw`), installing
 `linux-modules-extra` for the running kernel when they are missing, then installs RemotiveBus with
-the Toolchain Manager: `remotivebus-version`, else the latest. It needs Linux and sudo, as on
+the Tools Manager: `remotivebus-version`, else the latest. It needs Linux and sudo, as on
 GitHub-hosted Ubuntu runners; on macOS the step fails.
 
-## Toolchain Manager
+## Tools Manager
 
-The action always installs the latest Toolchain Manager. Its install script checks the Toolchain
-Manager, and the Toolchain Manager each RemotiveCLI, against signed checksums.
+The action always installs the latest Tools Manager. Its install script checks the Tools
+Manager, and the Tools Manager each RemotiveCLI, against signed checksums.
 
 ## Usage
 

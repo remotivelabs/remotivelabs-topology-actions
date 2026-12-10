@@ -1,8 +1,8 @@
 name: Set up RemotiveLabs tools
 description: >
-  Install the latest RemotiveLabs Toolchain Manager and, with it, the RemotiveCLI as `remotive` on the
+  Install the latest Remotive Tools Manager and, with it, the RemotiveCLI as `remotive` on the
   PATH.
-  As with the Toolchain Manager, a workspace runs the version its remotive.yaml pins
+  As with the Tools Manager, a workspace runs the version its remotive.yaml pins
   (`tools.cli.version`); elsewhere the default runs: `cli-version`, else the latest release on a runner with no
   RemotiveCLI installed yet.
   With `remotivebus`, also RemotiveBus, to run topologies whose CAN channels use it (Linux only).
@@ -36,8 +36,8 @@ runs:
   using: composite
   steps:
     # The latest, for this user, without root; RemotiveBus, if wanted, comes after.
-    # The script checks the Toolchain Manager against its signed checksum.
-    - name: Install the Toolchain Manager
+    # The script checks the Tools Manager against its signed checksum.
+    - name: Install the Tools Manager
       shell: bash
       env:
         INSTALLER: https://files.remotivelabs.com/install-rtm.sh
@@ -82,7 +82,7 @@ runs:
           sudo apt-get install -y "linux-modules-extra-$(uname -r)"
           sudo modprobe -a "${modules[@]}"
         fi
-        # A step has no terminal to answer the Toolchain Manager's question at
+        # A step has no terminal to answer the Tools Manager's question at
         remotive toolchain remotivebus install --yes ${VERSION:+"$VERSION"}
         remotive toolchain current
 
