@@ -11,6 +11,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Run the account check against a stubbed remotive
+        shell: bash
+        run: bash auth/test.sh
+
       - name: Without a token
         id: empty
         continue-on-error: true

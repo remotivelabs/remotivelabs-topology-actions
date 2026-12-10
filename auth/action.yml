@@ -49,18 +49,14 @@ runs:
           echo "REMOTIVE_CLOUD_PROJECT=$PROJECT"
         } >> "$GITHUB_ENV"
 
-    # With the RemotiveCLI installed (the setup action), a token that RemotiveCloud refuses fails here
+    # With the RemotiveCLI installed (the setup action), a token that RemotiveCloud refuses fails here.
+    # The log gets the account's name and project, not the rest of what RemotiveCloud answers.
     - name: Check the account
       shell: bash
       env:
         REMOTIVE_CLOUD_AUTH_TOKEN: ${{ inputs.auth_token }}
         REMOTIVE_CLOUD_ORGANIZATION: ${{ inputs.organization }}
-      run: |
-        if command -v remotive >/dev/null; then
-          remotive auth whoami
-        else
-          echo "The RemotiveCLI is not installed (the setup action): the account is not checked"
-        fi
+      run: bash "$GITHUB_ACTION_PATH/check-account.sh"
 
 branding:
   icon: 'lock'
