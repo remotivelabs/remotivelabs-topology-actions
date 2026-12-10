@@ -7,7 +7,9 @@ RemotiveCLI, RemotiveTopology and the brokers a topology starts then run as that
 It sets `REMOTIVE_CLOUD_AUTH_TOKEN`, `REMOTIVE_CLOUD_ORGANIZATION` and, when given,
 `REMOTIVE_CLOUD_PROJECT` for the later steps of the job, with the token masked in the log. When the
 RemotiveCLI is installed ([`setup`](../setup/README.md) first), it checks the token with
-`remotive auth whoami`, so a token RemotiveCloud refuses fails here and not in a later step.
+`remotive auth whoami`, so a token RemotiveCloud refuses fails here and not in a later step. The log
+then names the service account and its project, and nothing else of the answer, which also holds
+the name of the person who created the account. Naming the account needs `jq` on the runner.
 
 Create a service account and its token with `remotive auth service-accounts create --it`, as
 [RemotiveTopology in CI](https://developer.remotivelabs.com/docs/remotive-topology/usage/ci) shows.
