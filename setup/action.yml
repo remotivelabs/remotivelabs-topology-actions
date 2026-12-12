@@ -40,11 +40,11 @@ runs:
     - name: Install the Tools Manager
       shell: bash
       env:
-        INSTALLER: https://files.remotivelabs.com/install-rtm.sh
+        INSTALLER: https://files.remotivelabs.com/tools/install.sh
       run: |
         cd "$RUNNER_TEMP"
-        curl --proto '=https' --tlsv1.2 -fsSL "$INSTALLER" -o install-rtm.sh
-        bash install-rtm.sh --user --no-remotivebus --replace
+        curl --proto '=https' --tlsv1.2 -fsSL "$INSTALLER" -o install.sh
+        bash install.sh --user --no-remotivebus --replace
         echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
     - name: Install the RemotiveCLI
@@ -55,11 +55,11 @@ runs:
         CLI_VERSION: ${{ inputs.cli-version }}
       run: |
         export PATH="$HOME/.local/bin:$PATH"
-        if [ -n "$CLI_VERSION" ]; then remotive toolchain cli install "$CLI_VERSION" --default; fi
+        if [ -n "$CLI_VERSION" ]; then remotive tools cli install "$CLI_VERSION" --default; fi
         # The version the workspace pins; elsewhere the latest, when no version is installed
-        remotive toolchain install --no-remotivebus
-        remotive toolchain current
-        version=$(remotive toolchain current --json | jq -er .cli.version)
+        remotive tools install --no-remotivebus
+        remotive tools current
+        version=$(remotive tools current --json | jq -er .cli.version)
         echo "version=$version" >> "$GITHUB_OUTPUT"
 
     # RemotiveBus is one package for the machine, so its install script asks for root itself. It only
@@ -83,8 +83,8 @@ runs:
           sudo modprobe -a "${modules[@]}"
         fi
         # A step has no terminal to answer the Tools Manager's question at
-        remotive toolchain remotivebus install --yes ${VERSION:+"$VERSION"}
-        remotive toolchain current
+        remotive tools remotivebus install --yes ${VERSION:+"$VERSION"}
+        remotive tools current
 
 branding:
   icon: 'download'
