@@ -30,7 +30,7 @@ jobs:
           remotive --version
           test "$RAN" = "0.48.0"
           latest=$(curl -fsSL https://files.remotivelabs.com/remotive-tools-manager/latest/latest-version.txt)
-          test "$(remotive toolchain --version)" = "Remotive Tools Manager $latest"
+          test "$(remotive tools --version)" = "Remotive Tools Manager $latest"
 
       - name: A version that is not available
         id: unavailable
