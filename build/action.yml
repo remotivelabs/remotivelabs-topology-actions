@@ -62,7 +62,8 @@ runs:
           *) echo "::error::with-metrics is true or false, not $WITH_METRICS"; exit 1 ;;
         esac
         remotive topology build "${args[@]}" "$OUTPUT" 2>&1 | tee "$RUNNER_TEMP/topology-build.log"
-        built=$(sed -n 's/^Built topology at: //p' "$RUNNER_TEMP/topology-build.log" | tail -1)
+        # "Generated topology at:" from topologies before May 2026, which a workspace may pin
+        built=$(sed -n -E 's/^(Built|Generated) topology at: //p' "$RUNNER_TEMP/topology-build.log" | tail -1)
         if [ -z "$built" ]; then
           echo "::error::remotive topology build did not say where it built the topology"
           exit 1
