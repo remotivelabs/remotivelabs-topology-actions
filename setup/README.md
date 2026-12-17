@@ -47,8 +47,10 @@ GitHub-hosted Ubuntu runners; on macOS the step fails.
 
 ## Tools Manager
 
-The action always installs the latest Tools Manager. Its install script checks the Tools
-Manager, and the Tools Manager each RemotiveCLI, against signed checksums.
+The action always installs the latest Tools Manager. It runs the install script only if the
+script's checksum is signed by the RemotiveLabs release key and matches; the script checks the
+Tools Manager, and the Tools Manager each RemotiveCLI, the same way. This takes OpenSSL 3, as on
+GitHub-hosted runners.
 
 ## Usage
 
