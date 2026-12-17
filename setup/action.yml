@@ -36,14 +36,38 @@ runs:
   using: composite
   steps:
     # The latest, for this user, without root; RemotiveBus, if wanted, comes after.
-    # The script checks the Tools Manager against its signed checksum.
+    # The script runs only if its checksum is signed by the RemotiveLabs release key, the key the
+    # script embeds, and matches; the script then checks the Tools Manager the same way. Checking
+    # takes OpenSSL 3, as the script's own check does.
     - name: Install the Tools Manager
       shell: bash
       env:
         INSTALLER: https://files.remotivelabs.com/tools/install.sh
       run: |
+        set -euo pipefail
         cd "$RUNNER_TEMP"
-        curl --proto '=https' --tlsv1.2 -fsSL "$INSTALLER" -o install.sh
+        for suffix in "" .sha256 .sha256.sig; do
+          curl --proto '=https' --tlsv1.2 -fsSL "$INSTALLER$suffix" -o "install.sh$suffix"
+        done
+        printf '%s\n' '-----BEGIN PUBLIC KEY-----' 'MCowBQYDK2VwAyEAbTKyWdHF6PdIntAVaABKEURD2jZM8Vgscuhk+HN15Ws=' '-----END PUBLIC KEY-----' > release-key.pem
+        found=$(openssl version 2>/dev/null || echo none)
+        if ! [[ "$found" =~ ^OpenSSL\ ([3-9]|[1-9][0-9])\. ]]; then
+          echo "::error::checking the install script takes OpenSSL 3 (found: $found)"
+          exit 1
+        fi
+        if ! openssl pkeyutl -verify -pubin -inkey release-key.pem -rawin -in install.sh.sha256 -sigfile install.sh.sha256.sig >/dev/null; then
+          echo "::error::the checksum of install.sh is not signed by the RemotiveLabs release key"
+          exit 1
+        fi
+        if [ "$(awk '{print $2; exit}' install.sh.sha256)" != install.sh ]; then
+          echo "::error::the signed checksum is for another file than install.sh"
+          exit 1
+        fi
+        if command -v sha256sum >/dev/null; then sum=(sha256sum); else sum=(shasum -a 256); fi
+        if ! "${sum[@]}" -c install.sh.sha256; then
+          echo "::error::install.sh does not match its signed checksum"
+          exit 1
+        fi
         bash install.sh --user --no-remotivebus --replace
         echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
