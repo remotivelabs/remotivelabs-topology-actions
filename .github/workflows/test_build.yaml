@@ -112,3 +112,35 @@ jobs:
       - name: Verify the compose file is built
         shell: bash
         run: test -f .github/testdata/topology-out/metrics/test-build2/docker-compose.yml
+
+  test_build_output:
+    runs-on: ubuntu-latest
+    name: Test build action with each output line
+    strategy:
+      fail-fast: false
+      matrix:
+        line: ["Built topology at:", "Generated topology at:"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: A remotive that builds nothing, but says where it did, as RemotiveCLI versions do
+        shell: bash
+        env:
+          LINE: ${{ matrix.line }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/stub"
+          printf '#!/bin/sh\necho "%s /tmp/built/stub"\n' "$LINE" > "$RUNNER_TEMP/stub/remotive"
+          chmod +x "$RUNNER_TEMP/stub/remotive"
+          echo "$RUNNER_TEMP/stub" >> "$GITHUB_PATH"
+
+      - name: Build
+        id: build
+        uses: ./build
+        with:
+          files: main.instance.yaml
+          working-directory: .github/testdata
+      - name: Verify the path is read from the line
+        shell: bash
+        env:
+          BUILT: ${{ steps.build.outputs.path }}
+        run: test "$BUILT" = /tmp/built/stub
